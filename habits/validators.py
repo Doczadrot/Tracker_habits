@@ -42,22 +42,40 @@ class HabitValidator:
             )
 
     def validate_end_time(self, attrs):
-        if attrs.get("frequency") and "x" in attrs.get("frequency") and not attrs.get("end_time"):
-            raise serializers.ValidationError(
-                "Для привычки, которая выполняется несколько раз в день, должно быть указано время окончания."
-            )
-        if attrs.get("frequency") and "x" not in attrs.get("frequency") and attrs.get("end_time"):
+        """Проверяет согласованность времени окончания с частотой и временем начала.
+
+        Разбито на мелкие валидаторы (бывший CC=13): поведение прежнее —
+        первое попавшееся нарушение поднимает ValidationError.
+        """
+        frequency = attrs.get("frequency")
+        time = attrs.get("time")
+        end_time = attrs.get("end_time")
+        self._validate_end_time_matches_frequency(frequency, end_time)
+        self._validate_end_time_bounds(time, end_time)
+
+    @staticmethod
+    def _validate_end_time_matches_frequency(frequency, end_time):
+        """Время окончания допустимо только для привычек несколько раз в день."""
+        if not frequency:
+            return
+        if "x" in frequency:
+            if not end_time:
+                raise serializers.ValidationError(
+                    "Для привычки, которая выполняется несколько раз в день, должно быть указано время окончания."
+                )
+        elif end_time:
             raise serializers.ValidationError(
                 "Время окончания должно быть указано только для привычек, выполняемых несколько раз в день."
             )
-        if (
-            attrs.get("end_time")
-            and attrs.get("time")
-            and datetime.fromisoformat(attrs.get("end_time")).date()
-            != datetime.fromisoformat(attrs.get("time")).date()
-        ):
+
+    @staticmethod
+    def _validate_end_time_bounds(time, end_time):
+        """Время окончания должно быть в пределах одного дня и позже начала."""
+        if not (end_time and time):
+            return
+        if datetime.fromisoformat(end_time).date() != datetime.fromisoformat(time).date():
             raise serializers.ValidationError("Время начала и окончания должно быть в пределах одного дня.")
-        if attrs.get("end_time") and attrs.get("time") and attrs.get("end_time") <= attrs.get("time"):
+        if end_time <= time:
             raise serializers.ValidationError("Время окончания не может быть раньше или равно времени начала.")
 
     def validate_days_of_week(self, attrs):
