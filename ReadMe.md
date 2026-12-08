@@ -1,20 +1,20 @@
 
-# 🎯 Habits API Tracker
+# Habits API Tracker
 
 **Habits API Tracker** — это полнофункциональное бэкенд-приложение для отслеживания привычек, созданное с использованием Django и Django Rest Framework. Проект основан на принципах книги Джеймса Клира «Атомные привычки» и полностью контейнеризирован с настроенным CI/CD процессом.
 
-## ✨ Основные функции
+## Основные функции
 
-- 🔐 **Авторизация и аутентификация** пользователей с помощью JWT-токенов
-- 📝 **CRUD операции** для управления привычками
-- 👥 **Публичные и приватные привычки** с разграничением доступа
-- 🔗 **Связывание привычек** для создания системы вознаграждений
-- 📱 **Telegram уведомления** через Celery для напоминаний
-- 🐳 **Полная контейнеризация** с Docker и Docker Compose
-- 🚀 **CI/CD процесс** с автоматическим тестированием и деплоем
-- 🌐 **Production-ready** конфигурация с nginx
+- **Авторизация и аутентификация** пользователей с помощью JWT-токенов
+- **CRUD операции** для управления привычками
+- **Публичные и приватные привычки** с разграничением доступа
+- **Связывание привычек** для создания системы вознаграждений
+- **Telegram уведомления** через Celery для напоминаний
+- **Полная контейнеризация** с Docker и Docker Compose
+- **CI/CD процесс** с автоматическим тестированием и деплоем
+- **Production-ready** конфигурация с nginx
 
-## 🛠️ Технологический стек
+## Технологический стек
 
 ### Backend
 - **Python 3.12**
@@ -49,7 +49,7 @@
    ```bash
    cp env.example .env
    ```
-   
+
    Отредактируйте `.env` файл:
    ```env
    SECRET_KEY=your-secret-key-here
@@ -78,12 +78,12 @@
    ```
 
 5. **Проверка работы:**
-   - 🌐 **API**: http://localhost/api/
-   - 📚 **Swagger документация**: http://localhost/api/schema/swagger/
-   - ⚙️ **Django Admin**: http://localhost/admin/
-   - ❤️ **Health Check**: http://localhost/health/
+   - **API**: http://localhost/api/
+   - **Swagger документация**: http://localhost/api/schema/swagger/
+   - **Django Admin**: http://localhost/admin/
+   - **Health Check**: http://localhost/health/
 
-### 🛠️ Управление контейнерами
+### Управление контейнерами
 
 ```bash
 # Остановка всех сервисов
@@ -155,7 +155,7 @@ docker-compose ps
 
 ## Настройка сервера для продакшн
 
-## 🌐 Production деплой
+## Production деплой
 
 ### Архитектура сервисов
 
@@ -173,14 +173,14 @@ graph TD
 Проект настроен для автоматического деплоя через **GitHub Actions**:
 
 1. **Push в main ветку** → Автоматический запуск CI/CD
-2. **Тестирование** (pytest + линтинг)  
+2. **Тестирование** (pytest + линтинг)
 3. **Сборка Docker образов**
 4. **Деплой на production сервер**
 
 ### Ручная настройка сервера
 
 **Требования к серверу:**
-- Ubuntu 20.04+ 
+- Ubuntu 20.04+
 - 1GB RAM, 25GB SSD (минимум)
 - Открытые порты: 22, 80, 443
 
@@ -223,7 +223,7 @@ docker-compose -f docker-compose.prod.yml restart web
 
 ---
 
-## ⚙️ CI/CD с GitHub Actions
+## CI/CD с GitHub Actions
 
 ### Pipeline структура
 
@@ -249,7 +249,7 @@ jobs:
 ### Процесс деплоя
 
 1. **Push в main** → Запуск pipeline
-2. **Тесты проходят** → Сборка Docker образов  
+2. **Тесты проходят** → Сборка Docker образов
 3. **Образы готовы** → Деплой на production
 4. **Автоматическое обновление** сервиса
 
@@ -263,7 +263,7 @@ git push origin main
 
 ---
 
-## 📚 API Документация
+## API Документация
 
 ### Swagger UI
 - **Локально**: http://localhost/api/schema/swagger/
@@ -273,15 +273,15 @@ git push origin main
 
 | Метод | URL | Описание | Авторизация |
 |-------|-----|----------|-------------|
-| `POST` | `/users/register/` | Регистрация пользователя | ❌ |
-| `POST` | `/users/login/` | Получение JWT токенов | ❌ |
-| `GET` | `/habits/` | Список своих привычек | ✅ |
-| `POST` | `/habits/new/` | Создание привычки | ✅ |
-| `GET` | `/habits/{id}/` | Детали привычки | ✅ |
-| `PUT` | `/habits/{id}/update/` | Обновление привычки | ✅ |
-| `DELETE` | `/habits/{id}/delete/` | Удаление привычки | ✅ |
-| `GET` | `/public-habits/` | Публичные привычки | ❌ |
-| `GET` | `/health/` | Health check | ❌ |
+| `POST` | `/users/register/` | Регистрация пользователя | нет |
+| `POST` | `/users/login/` | Получение JWT токенов | нет |
+| `GET` | `/habits/` | Список своих привычек | да |
+| `POST` | `/habits/new/` | Создание привычки | да |
+| `GET` | `/habits/{id}/` | Детали привычки | да |
+| `PUT` | `/habits/{id}/update/` | Обновление привычки | да |
+| `DELETE` | `/habits/{id}/delete/` | Удаление привычки | да |
+| `GET` | `/public-habits/` | Публичные привычки | нет |
+| `GET` | `/health/` | Health check | нет |
 
 ### Аутентификация
 
@@ -305,7 +305,7 @@ curl -X POST http://localhost/users/login/ \
 
 ---
 
-## 🏗️ Архитектура проекта
+## Архитектура проекта
 
 ```
 TRACKER/
@@ -332,20 +332,19 @@ TRACKER/
 
 ---
 
-## 👨‍💻 Автор
+## Автор
 
 **Иван** - Full Stack Developer
 
-- 🔗 **Репозиторий**: [Tracker_habits](https://github.com/Doczadrot/Tracker_habits)
-- 🌐 **Рабочий сервер**: [http://212.233.79.64/](http://212.233.79.64/)
-- 📚 **API документация**: [http://212.233.79.64/api/schema/swagger/](http://212.233.79.64/api/schema/swagger/)
+- **Репозиторий**: [Tracker_habits](https://github.com/Doczadrot/Tracker_habits)
+- **Рабочий сервер**: [http://212.233.79.64/](http://212.233.79.64/)
+- **API документация**: [http://212.233.79.64/api/schema/swagger/](http://212.233.79.64/api/schema/swagger/)
 
-> **Обновление**: SSH деплой настроен и протестирован ✅
+> **Обновление**: SSH деплой настроен и протестирован
 > **CI/CD**: GitHub Actions запущен для проверки pipeline
-
 
 ---
 
-## 📄 Лицензия
+## Лицензия
 
 Этот проект распространяется под лицензией MIT. Подробности в файле [LICENSE](LICENSE).
