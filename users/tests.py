@@ -1,3 +1,4 @@
+from django.test import TestCase
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -70,3 +71,24 @@ class UserTestCase(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.user.refresh_from_db()
         self.assertEqual(self.user.tg_chat_id, "123456789")
+
+
+class UserManagerTest(TestCase):
+    """Ветки ValueError в UserManager."""
+
+    def test_create_user_requires_email(self):
+        with self.assertRaises(ValueError):
+            User.objects.create_user(email="", password="***")
+
+    def test_create_superuser_sets_flags(self):
+        admin = User.objects.create_superuser(email="admin2@example.com", password="***")
+        self.assertTrue(admin.is_staff)
+        self.assertTrue(admin.is_superuser)
+
+    def test_create_superuser_rejects_false_staff(self):
+        with self.assertRaises(ValueError):
+            User.objects.create_superuser(email="bad1@example.com", password="***", is_staff=False)
+
+    def test_create_superuser_rejects_false_superuser(self):
+        with self.assertRaises(ValueError):
+            User.objects.create_superuser(email="bad2@example.com", password="***", is_superuser=False)

@@ -211,3 +211,5 @@ local_settings.py
 
 # Documentation with sensitive data
 docs/
+# ub-mode metrics output
+.metrics/
