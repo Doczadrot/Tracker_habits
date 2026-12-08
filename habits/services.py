@@ -6,11 +6,16 @@ from django_celery_beat.models import CrontabSchedule, PeriodicTask
 from habits.models import Habit
 
 
+def _as_datetime(value) -> datetime:
+    """Принимает ISO-строку или готовый datetime (при PATCH поле приходит из instance)."""
+    return value if isinstance(value, datetime) else datetime.fromisoformat(value)
+
+
 def create_replacements(habit: Habit) -> dict[str, str | list[str]]:
     """Создает словарь замен."""
-    m = datetime.fromisoformat(habit.time).time().minute
-    h = x = datetime.fromisoformat(habit.time).time().hour
-    y = datetime.fromisoformat(habit.end_time).time().hour if habit.end_time else 0
+    m = _as_datetime(habit.time).time().minute
+    h = x = _as_datetime(habit.time).time().hour
+    y = _as_datetime(habit.end_time).time().hour if habit.end_time else 0
     z = (x + y) // 2
     d = ",".join([day.day for day in habit.days_of_week.all()]) if habit.days_of_week else "d"
     return {"m": str(m), "x": str(x), "y": str(y), "z": str(z), "h": str(h), "d": d}
