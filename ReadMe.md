@@ -1,7 +1,7 @@
 
 # Habits API Tracker
 
-**Habits API Tracker** — это полнофункциональное бэкенд-приложение для отслеживания привычек, созданное с использованием Django и Django Rest Framework. Проект основан на принципах книги Джеймса Клира «Атомные привычки» и полностью контейнеризирован с настроенным CI/CD процессом.
+**Habits API Tracker** — это полнофункциональное бэкенд-приложение для отслеживания привычек, созданное с использованием Django и Django Rest Framework. Проект основан на принципах книги Джеймса Клира «Атомные привычки» полностью контейнеризирован, проверяется в CI.
 
 ## Основные функции
 
@@ -11,8 +11,8 @@
 - **Связывание привычек** для создания системы вознаграждений
 - **Telegram уведомления** через Celery для напоминаний
 - **Полная контейнеризация** с Docker и Docker Compose
-- **CI/CD процесс** с автоматическим тестированием и деплоем
-- **Production-ready** конфигурация с nginx
+- **CI на GitHub Actions**: линт, тесты с PostgreSQL и Redis, сборка Docker-образа
+- **nginx** для reverse proxy и статики
 
 ## Технологический стек
 
@@ -29,7 +29,7 @@
 
 ### DevOps & Deployment
 - **Docker** + **Docker Compose** для контейнеризации
-- **GitHub Actions** для CI/CD
+- **GitHub Actions** для CI
 - **nginx** как reverse proxy и для статических файлов
 - **Multi-stage Dockerfile** для оптимизации образов
 
@@ -153,113 +153,30 @@ docker-compose ps
 
 ---
 
-## Настройка сервера для продакшн
+## Деплой
 
-## Production деплой
-
-### Архитектура сервисов
-
-```mermaid
-graph TD
-    A[nginx:80] --> B[Django:8000]
-    B --> C[PostgreSQL:5432]
-    B --> D[Redis:6379]
-    D --> E[Celery Worker]
-    D --> F[Celery Beat]
-```
-
-### Автоматический деплой
-
-Проект настроен для автоматического деплоя через **GitHub Actions**:
-
-1. **Push в main ветку** → Автоматический запуск CI/CD
-2. **Тестирование** (pytest + линтинг)
-3. **Сборка Docker образов**
-4. **Деплой на production сервер**
-
-### Ручная настройка сервера
-
-**Требования к серверу:**
-- Ubuntu 20.04+
-- 1GB RAM, 25GB SSD (минимум)
-- Открытые порты: 22, 80, 443
-
-**Быстрая настройка:**
-```bash
-# Автоматическая настройка сервера
-curl -fsSL https://raw.githubusercontent.com/Doczadrot/Tracker_habits/main/scripts/server-setup.sh | sudo bash
-
-# Клонирование проекта
-sudo su - deploy
-cd /opt/habits-api
-git clone https://github.com/Doczadrot/Tracker_habits.git .
-
-# Настройка окружения
-cp env.example .env
-nano .env  # Настройте production переменные
-
-# Запуск production
-docker-compose -f docker-compose.prod.yml up -d --build
-docker-compose -f docker-compose.prod.yml exec web python manage.py migrate
-docker-compose -f docker-compose.prod.yml exec web python manage.py createsuperuser
-```
-
-### Мониторинг и логи
+В репозитории есть `Dockerfile` (multi-stage) и `docker-compose.yml` для локального запуска.
+Для продакшна собирается тот же образ:
 
 ```bash
-# Просмотр статуса контейнеров
-docker-compose -f docker-compose.prod.yml ps
-
-# Просмотр логов
-docker-compose -f docker-compose.prod.yml logs -f web
-docker-compose -f docker-compose.prod.yml logs -f celery_worker
-docker-compose -f docker-compose.prod.yml logs -f nginx
-
-# Перезапуск сервисов
-docker-compose -f docker-compose.prod.yml restart web
+docker build -t habits-api .
+docker run --rm -p 8000:8000 --env-file .env habits-api
 ```
 
----
+Автоматического деплоя на сервер нет: параметры окружения задаются в `.env`,
+запуск — средствами вашей инфраструктуры.
 
----
+## CI на GitHub Actions
 
-## CI/CD с GitHub Actions
+`.github/workflows/ci-cd.yml`:
 
-### Pipeline структура
+| Job | Что делает |
+|---|---|
+| `lint` | flake8 по коду проекта |
+| `test` | миграции и тесты на PostgreSQL 15 + Redis 7 |
+| `docker` | сборка образа по `Dockerfile` |
 
-```yaml
-# .github/workflows/ci-cd.yml
-jobs:
-  test:     
-  lint:      #
-  docker:    
-  deploy:  
-```
-
-### Настройка GitHub Secrets
-
-**Settings → Secrets and variables → Actions:**
-
-| Secret | Значение | Описание |
-|--------|----------|----------|
-| `SERVER_HOST` | `212.233.79.64` | IP адрес сервера |
-| `SERVER_USER` | `deploy` | Пользователь для SSH |
-| `SERVER_SSH_KEY` | `-----BEGIN OPENSSH...` | Приватный SSH ключ |
-
-### Процесс деплоя
-
-1. **Push в main** → Запуск pipeline
-2. **Тесты проходят** → Сборка Docker образов
-3. **Образы готовы** → Деплой на production
-4. **Автоматическое обновление** сервиса
-
-```bash
-# Простой деплой
-git add .
-git commit -m "Update feature"
-git push origin main
-# GitHub Actions сделает всё остальное!
-```
+Секреты для CI не нужны: тестовые значения переменных окружения заданы в самом workflow.
 
 ---
 
@@ -267,7 +184,6 @@ git push origin main
 
 ### Swagger UI
 - **Локально**: http://localhost/api/schema/swagger/
-- **Production**: http://212.233.79.64/api/schema/swagger/
 
 ### Основные эндпоинты
 
@@ -288,13 +204,13 @@ git push origin main
 Для работы с приватными эндпоинтами нужен JWT токен:
 
 ```bash
-# Получение токена (Production)
-curl -X POST http://212.233.79.64/users/login/ \
+# Получение токена
+curl -X POST http://localhost/users/login/ \
   -H "Content-Type: application/json" \
   -d '{"email": "user@example.com", "password": "password"}'
 
 # Использование токена
-curl -X GET http://212.233.79.64/habits/ \
+curl -X GET http://localhost/habits/ \
   -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
 
 # Локальная разработка
@@ -309,39 +225,25 @@ curl -X POST http://localhost/users/login/ \
 
 ```
 TRACKER/
-├── 🐳 Docker & CI/CD
-│   ├── Dockerfile                 # Multi-stage build
-│   ├── docker-compose.yml         # Development
-│   ├── docker-compose.prod.yml    # Production  
-│   └── .github/workflows/         # GitHub Actions
+├── Dockerfile                 # Multi-stage build
+├── docker-compose.yml         # PostgreSQL, Redis, Celery, nginx, web
+├── docker-entrypoint.sh
+├── .github/workflows/         # CI: lint, test, docker build
 │
-├── 🌐 Web сервер
-│   └── nginx/                     # Reverse proxy конфиги
+├── nginx/                     # Reverse proxy и статика
 │
-├── 📱 Django приложения  
-│   ├── habits/                    # Логика привычек
-│   ├── users/                     # Пользователи и авторизация
-│   └── config/                    # Настройки проекта
-│
-├── 🛠️ DevOps скрипты
-│   └── scripts/                   # Автоматизация деплоя
-│
-└── 📖 Документация
-    └── docs/                      # Roadmap и документы
+├── habits/                    # Логика привычек
+├── users/                     # Пользователи и авторизация
+└── config/                    # Настройки проекта
 ```
 
 ---
 
 ## Автор
 
-**Иван** - Full Stack Developer
+**Иван** — Backend-разработчик (Python / Django)
 
 - **Репозиторий**: [Tracker_habits](https://github.com/Doczadrot/Tracker_habits)
-- **Рабочий сервер**: [http://212.233.79.64/](http://212.233.79.64/)
-- **API документация**: [http://212.233.79.64/api/schema/swagger/](http://212.233.79.64/api/schema/swagger/)
-
-> **Обновление**: SSH деплой настроен и протестирован
-> **CI/CD**: GitHub Actions запущен для проверки pipeline
 
 ---
 
