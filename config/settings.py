@@ -125,22 +125,20 @@ SIMPLE_JWT = {
     "UPDATE_LAST_LOGIN": True,
 }
 
+# Источники для CORS/CSRF. Значения по умолчанию — только локальная разработка.
+# Адрес развёрнутого приложения задаётся переменными окружения.
+_LOCAL_ORIGINS = "http://localhost:8000,http://127.0.0.1:8000,http://localhost,http://127.0.0.1"
+
 CORS_ALLOWED_ORIGINS = [
-    "http://localhost:8000",
-    "http://127.0.0.1:8000",
-    "http://localhost",
-    "http://127.0.0.1",
-    "http://212.233.79.64",
-    "https://212.233.79.64",
+    origin.strip()
+    for origin in os.getenv("CORS_ALLOWED_ORIGINS", _LOCAL_ORIGINS).split(",")
+    if origin.strip()
 ]
 
 CSRF_TRUSTED_ORIGINS = [
-    "http://localhost:8000",
-    "http://127.0.0.1:8000",
-    "http://localhost",
-    "http://127.0.0.1",
-    "http://212.233.79.64",
-    "https://212.233.79.64",
+    origin.strip()
+    for origin in os.getenv("CSRF_TRUSTED_ORIGINS", _LOCAL_ORIGINS).split(",")
+    if origin.strip()
 ]
 
 SPECTACULAR_SETTINGS = {
